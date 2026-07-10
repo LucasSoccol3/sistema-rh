@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acesso | RH Manager</title>
+    
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="manifest" href="/manifest.json">
+
+    <style>
+        /* =========================================
+           CORE STYLES
+           ========================================= */
+        :root {
+            --bg-visual: #050507;
+            --bg-form: #0a0a0c;
+            --accent: #3b82f6;
+            --text-main: #ffffff;
+            --text-muted: #64748b;
+            --border-color: #1e293b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; }
+
+        body {
+            height: 100vh;
+            width: 100%;
+            overflow: hidden;
+            background-color: var(--bg-form);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            display: flex;
+        }
+
+        /* =========================================
+           LEFT SIDE: VISUAL ART (THE SPHERE)
+           ========================================= */
+        .visual-side {
+            width: 60%;
+            height: 100%;
+            background-color: var(--bg-visual);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 60px;
+            overflow: hidden;
+        }
+
+        #sphereCanvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            background: radial-gradient(circle at 30% 30%, #172033 0%, #050507 70%);
+        }
+
+        .visual-content {
+            position: relative;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .hero-tag {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 20px;
+            display: inline-block;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: rgba(59, 130, 246, 0.05);
+            backdrop-filter: blur(5px);
+        }
+
+        .hero-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 48px;
+            font-weight: 700;
+            line-height: 1.1;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            max-width: 500px;
+        }
+
+        .hero-desc {
+            font-size: 16px;
+            color: var(--text-muted);
+            max-width: 400px;
+            line-height: 1.6;
+        }
+
+        /* Badges de módulos RH */
+        .hero-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 32px;
+            pointer-events: none;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: rgba(255,255,255,0.45);
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 6px 12px;
+            border-radius: 6px;
+        }
+
+        .badge i {
+            color: var(--accent);
+            font-size: 14px;
+        }
+
+        .visual-footer {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            gap: 20px;
+            font-size: 12px;
+            color: rgba(255,255,255,0.2);
+        }
+
+        /* =========================================
+           RIGHT SIDE: LOGIN FORM
+           ========================================= */
+        .login-side {
+            width: 40%;
+            height: 100%;
+            background-color: var(--bg-form);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            border-left: 1px solid var(--border-color);
+            box-shadow: -20px 0 50px rgba(0,0,0,0.5);
+        }
+
+        .login-wrapper {
+            width: 100%;
+            max-width: 380px;
+            padding: 40px;
+            animation: slideIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Logo Area */
+        .brand-area {
+            margin-bottom: 40px;
+        }
+        
+        .logo-img {
+            max-height: 80px;
+            width: auto;
+            max-width: 100%;
+            object-fit: contain;
+            margin-bottom: 20px;
+        }
+
+        /* Ícone de RH caso não haja logo */
+        .brand-icon {
+            width: 52px;
+            height: 52px;
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            font-size: 24px;
+            color: var(--accent);
+        }
+
+        .brand-area h2 {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+        
+        .brand-area p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Inputs */
+        .form-group { margin-bottom: 24px; }
+        
+        .label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-main);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .input-container { position: relative; }
+
+        .input-field {
+            width: 100%;
+            padding: 14px 16px;
+            padding-left: 42px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .input-field::placeholder { color: var(--text-muted); }
+
+        .input-field:focus {
+            border-color: var(--accent);
+            background: rgba(59, 130, 246, 0.05);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        .field-icon {
+            position: absolute;
+            left: 14px; top: 15px;
+            color: var(--text-muted);
+            font-size: 18px;
+            transition: 0.2s;
+        }
+        
+        .input-field:focus ~ .field-icon { color: var(--accent); }
+
+        /* Botão */
+        .btn-primary {
+            width: 100%;
+            padding: 16px;
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover {
+            background-color: #2563eb;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(59,130,246,0.35);
+        }
+
+        .btn-primary:active { transform: translateY(0); }
+
+        /* Spinner de loading */
+        .spinner {
+            display: none;
+            width: 16px; height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .btn-primary.loading span,
+        .btn-primary.loading .ph { display: none; }
+        .btn-primary.loading .spinner { display: block; }
+
+        /* Rodapé do form */
+        .form-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+        
+        .remember-me {
+            display: flex; align-items: center; gap: 8px;
+            color: var(--text-muted); cursor: pointer;
+        }
+        
+        .forgot-link {
+            color: var(--accent); text-decoration: none; font-weight: 500;
+        }
+        .forgot-link:hover { text-decoration: underline; }
+
+        /* Info de suporte */
+        .support-hint {
+            margin-top: 28px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .support-hint i {
+            font-size: 16px;
+            color: rgba(59,130,246,0.6);
+        }
+
+        /* Mobile */
+        @media (max-width: 900px) {
+            .visual-side { display: none; }
+            .login-side { width: 100%; border: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== LADO VISUAL ========== -->
+    <div class="visual-side">
+        <canvas id="sphereCanvas"></canvas>
+        
+        <div class="visual-content">
+            <span class="hero-tag">Gestão de Pessoas</span>
+            <h1 class="hero-title">Plataforma de Recursos Humanos.</h1>
+            <p class="hero-desc">Gerencie colaboradores, cargos, folha de pagamento e muito mais em um único lugar.</p>
+
+            <div class="hero-badges">
+                <span class="badge"><i class="ph ph-users"></i> Colaboradores</span>
+                <span class="badge"><i class="ph ph-briefcase"></i> Cargos & Departamentos</span>
+                <span class="badge"><i class="ph ph-money"></i> Folha de Pagamento</span>
+                <span class="badge"><i class="ph ph-calendar-check"></i> Ponto & Frequência</span>
+                <span class="badge"><i class="ph ph-chart-bar"></i> Relatórios & KPIs</span>
+                <span class="badge"><i class="ph ph-graduation-cap"></i> Treinamentos</span>
+            </div>
+        </div>
+
+        <div class="visual-footer">
+            <span>© 2026 RH Pantaneiro</span>
+            <span>Sistema: <span style="color:#10b981">● Operacional</span></span>
+        </div>
+    </div>
+
+    <!-- ========== LADO DO FORMULÁRIO ========== -->
+    <div class="login-side">
+        <div class="login-wrapper">
+            
+            <div class="brand-area">
+                <!-- Troque por <img src="logo.png" alt="Logo" class="logo-img"> se tiver logo -->
+                <img src="logo.png" alt="Logo" class="logo-img">
+                <h2>Bem-vindo ao Sistema RH Pantaneiro</h2>
+                <p>Insira suas credenciais para acessar o portal de RH.</p>
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="label">Matrícula / E-mail</label>
+                    <div class="input-container">
+                        <input type="text" id="username" class="input-field" placeholder="ID de Login" required>
+                        <i class="ph ph-identification-badge field-icon"></i>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="label">Senha</label>
+                    <div class="input-container">
+                        <input type="password" id="password" class="input-field" placeholder="••••••••" required>
+                        <i class="ph ph-lock-key field-icon"></i>
+                    </div>
+                </div>
+
+                <div class="form-footer">
+                    <label class="remember-me">
+                        <input type="checkbox" checked accent-color="#3b82f6"> Manter conectado
+                    </label>
+                    <a href="#" class="forgot-link" onclick="alert('Entre em contato com o setor de RH ou TI.')">Esqueceu a senha?</a>
+                </div>
+
+                <button type="submit" class="btn-primary" id="btnLogin" style="margin-top: 30px;">
+                    <span>Entrar no Portal</span>
+                    <i class="ph-bold ph-arrow-right"></i>
+                    <div class="spinner"></div>
+                </button>
+            </form>
+
+            <div class="support-hint">
+                <i class="ph ph-headset"></i>
+                <span>Problemas de acesso? Contate o departamento de RH ou abra um chamado de TI.</span>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // === ANIMAÇÃO 3D SPHERE (CANVAS) ===
+        const canvas = document.getElementById('sphereCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = canvas.offsetWidth;
+        let height = canvas.offsetHeight;
+        canvas.width = width;
+        canvas.height = height;
+
+        window.addEventListener('resize', () => {
+            width = canvas.parentElement.offsetWidth;
+            height = canvas.parentElement.offsetHeight;
+            canvas.width = width;
+            canvas.height = height;
+            initGlobe();
+        });
+
+        const globeRadius = 250;
+        const globeDots = 400;
+        const dots = [];
+        let rotationX = 0;
+        let rotationY = 0;
+
+        function initGlobe() {
+            dots.length = 0;
+            for(let i = 0; i < globeDots; i++) {
+                const phi = Math.acos(-1 + (2 * i) / globeDots);
+                const theta = Math.sqrt(globeDots * Math.PI) * phi;
+                dots.push({
+                    x: globeRadius * Math.cos(theta) * Math.sin(phi),
+                    y: globeRadius * Math.sin(theta) * Math.sin(phi),
+                    z: globeRadius * Math.cos(phi)
+                });
+            }
+        }
+
+        function project3D(x, y, z) {
+            const scale = 400 / (400 + z);
+            const x2d = (x * scale) + width / 1.5;
+            const y2d = (y * scale) + height / 2;
+            return { x: x2d, y: y2d, scale: scale };
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            
+            rotationY += 0.003;
+            rotationX += 0.001;
+
+            dots.forEach(dot => {
+                let x = dot.x, y = dot.y, z = dot.z;
+
+                let tx = x * Math.cos(rotationY) - z * Math.sin(rotationY);
+                let tz = x * Math.sin(rotationY) + z * Math.cos(rotationY);
+                x = tx; z = tz;
+
+                let ty = y * Math.cos(rotationX) - z * Math.sin(rotationX);
+                tz = y * Math.sin(rotationX) + z * Math.cos(rotationX);
+                y = ty; z = tz;
+
+                const p = project3D(x, y, z);
+                const alpha = (z + globeRadius) / (2 * globeRadius);
+                const size = 2 * p.scale;
+
+                ctx.fillStyle = `rgba(59, 130, 246, ${alpha})`;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        initGlobe();
+        animate();
+
+        // === LÓGICA DE LOGIN ===
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnLogin');
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+
+            btn.classList.add('loading');
+            
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ login: user, senha: pass })
+                });
+
+                const data = await res.json();
+
+                if (res.ok && data.sucesso) {
+                    sessionStorage.setItem('usuarioLogado', 'sim');
+                    sessionStorage.setItem('userName', data.usuario);
+                    sessionStorage.setItem('userRole', data.nivel);
+                    sessionStorage.setItem('authToken', data.token);
+                    setTimeout(() => window.location.href = "dashboard.html", 500);
+                } else {
+                    throw new Error(data.message || "Dados inválidos");
+                }
+            } catch (err) {
+                btn.classList.remove('loading');
+                alert("Acesso negado. Verifique sua matrícula e senha.");
+                document.getElementById('password').value = '';
+            }
+        });
+    </script>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(reg => console.log('PWA: Service Worker registrado!'))
+                    .catch(err => console.error('PWA: Erro no Service Worker', err));
+            });
+        }
+    </script>
+
+</body>
+</html>
